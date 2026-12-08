@@ -206,7 +206,9 @@ abstract mixin class WidgetsBindingObserver {
       Uri.decodeComponent(
         Uri(
           path: uri.path.isEmpty ? '/' : uri.path,
-          queryParameters: uri.queryParametersAll.isEmpty ? null : uri.queryParametersAll,
+          queryParameters: uri.queryParametersAll.isEmpty
+              ? null
+              : uri.queryParametersAll,
           fragment: uri.fragment.isEmpty ? null : uri.fragment,
         ).toString(),
       ),
@@ -479,10 +481,14 @@ mixin WidgetsBinding
     buildOwner!.onBuildScheduled = _handleBuildScheduled;
     platformDispatcher.onLocaleChanged = handleLocaleChanged;
     SystemChannels.navigation.setMethodCallHandler(_handleNavigationInvocation);
-    SystemChannels.backGesture.setMethodCallHandler(_handleBackGestureInvocation);
+    SystemChannels.backGesture.setMethodCallHandler(
+      _handleBackGestureInvocation,
+    );
     SystemChannels.statusBar.setMethodCallHandler(_handleStatusBarActions);
     assert(() {
-      FlutterErrorDetails.propertiesTransformers.add(debugTransformDebugCreator);
+      FlutterErrorDetails.propertiesTransformers.add(
+        debugTransformDebugCreator,
+      );
       return true;
     }());
     platformMenuDelegate = DefaultPlatformMenuDelegate();
@@ -517,7 +523,9 @@ mixin WidgetsBinding
 
   /// Notifier for [debugShowWidgetInspectorOverride].
   ValueNotifier<bool> get debugShowWidgetInspectorOverrideNotifier =>
-      _debugShowWidgetInspectorOverrideNotifierObject ??= ValueNotifier<bool>(false);
+      _debugShowWidgetInspectorOverrideNotifierObject ??= ValueNotifier<bool>(
+        false,
+      );
   ValueNotifier<bool>? _debugShowWidgetInspectorOverrideNotifierObject;
 
   /// The notifier for whether or not taps on the device are treated as widget
@@ -526,7 +534,8 @@ mixin WidgetsBinding
   /// - If true, taps in the app are intercepted by the widget inspector.
   /// - If false, taps in the app are not intercepted by the widget inspector.
   ValueNotifier<bool> get debugWidgetInspectorSelectionOnTapEnabled =>
-      _debugWidgetInspectorSelectionOnTapEnabledNotifierObject ??= ValueNotifier<bool>(true);
+      _debugWidgetInspectorSelectionOnTapEnabledNotifierObject ??=
+          ValueNotifier<bool>(true);
   ValueNotifier<bool>? _debugWidgetInspectorSelectionOnTapEnabledNotifierObject;
 
   /// If true, [WidgetInspector] will not be automatically injected into the
@@ -669,7 +678,11 @@ mixin WidgetsBinding
     // SingleChildRenderObjectElement variations
     FlutterError.addDefaultStackFilter(
       const RepetitiveStackFrameFilter(
-        frames: <PartialStackFrame>[elementInflateWidget, elementUpdateChild, singleChildMount],
+        frames: <PartialStackFrame>[
+          elementInflateWidget,
+          elementUpdateChild,
+          singleChildMount,
+        ],
         replacement: replacementString,
       ),
     );
@@ -705,7 +718,8 @@ mixin WidgetsBinding
       if (!kIsWeb) {
         registerBoolServiceExtension(
           name: WidgetsServiceExtensions.showPerformanceOverlay.name,
-          getter: () => Future<bool>.value(WidgetsApp.showPerformanceOverlayOverride),
+          getter: () =>
+              Future<bool>.value(WidgetsApp.showPerformanceOverlayOverride),
           setter: (bool value) {
             if (WidgetsApp.showPerformanceOverlayOverride == value) {
               return Future<void>.value();
@@ -764,35 +778,43 @@ mixin WidgetsBinding
             throw Exception('type parameter is required');
           }
 
-          final AccessibilityEvaluationType? evaluationType = AccessibilityEvaluationType.values
-              .where((AccessibilityEvaluationType e) => e.name == type)
-              .firstOrNull;
+          final AccessibilityEvaluationType? evaluationType =
+              AccessibilityEvaluationType.values
+                  .where((AccessibilityEvaluationType e) => e.name == type)
+                  .firstOrNull;
 
           switch (evaluationType) {
             case AccessibilityEvaluationType.minimumTextContrast:
               if (parameters case {
-                'minNormalTextContrastRatio': final String minNormalTextContrastRatio,
-                'minLargeTextContrastRatio': final String minLargeTextContrastRatio,
+                'minNormalTextContrastRatio':
+                    final String minNormalTextContrastRatio,
+                'minLargeTextContrastRatio':
+                    final String minLargeTextContrastRatio,
               }) {
-                final EvaluationResult result = await MinimumTextContrastEvaluation(
-                  minNormalTextContrastRatio: double.parse(minNormalTextContrastRatio),
-                  minLargeTextContrastRatio: double.parse(minLargeTextContrastRatio),
-                ).evaluate(this);
+                final EvaluationResult result =
+                    await MinimumTextContrastEvaluation(
+                      minNormalTextContrastRatio: double.parse(
+                        minNormalTextContrastRatio,
+                      ),
+                      minLargeTextContrastRatio: double.parse(
+                        minLargeTextContrastRatio,
+                      ),
+                    ).evaluate(this);
                 return _formatEvaluationResult(result.violations);
               }
               throw Exception('Invalid arguments');
             case AccessibilityEvaluationType.minimumTapTarget:
               if (parameters case {'targetSize': final String targetSize}) {
-                final EvaluationResult result = await MinimumTapTargetEvaluation(
-                  size: Size.square(double.parse(targetSize)),
-                ).evaluate(this);
+                final EvaluationResult result =
+                    await MinimumTapTargetEvaluation(
+                      size: Size.square(double.parse(targetSize)),
+                    ).evaluate(this);
                 return _formatEvaluationResult(result.violations);
               }
               throw Exception('Invalid arguments');
             case AccessibilityEvaluationType.labeledTapTarget:
-              final EvaluationResult result = await const LabeledTapTargetEvaluation().evaluate(
-                this,
-              );
+              final EvaluationResult result =
+                  await const LabeledTapTargetEvaluation().evaluate(this);
               return _formatEvaluationResult(result.violations);
             case AccessibilityEvaluationType.minimumNonTextContrast:
             case AccessibilityEvaluationType.unlabeledLeafNode:
@@ -816,14 +838,20 @@ mixin WidgetsBinding
           return _forceRebuild();
         },
       );
-      AccessibilityInspector.instance.initServiceExtensions(registerServiceExtension);
-      WidgetInspectorService.instance.initServiceExtensions(registerServiceExtension);
+      AccessibilityInspector.instance.initServiceExtensions(
+        registerServiceExtension,
+      );
+      WidgetInspectorService.instance.initServiceExtensions(
+        registerServiceExtension,
+      );
 
       return true;
     }());
   }
 
-  Map<String, List<Map<String, String>>> _formatEvaluationResult(List<Violation> violations) {
+  Map<String, List<Map<String, String>>> _formatEvaluationResult(
+    List<Violation> violations,
+  ) {
     return <String, List<Map<String, String>>>{
       'result': violations.map((Violation violation) {
         return <String, String>{
@@ -1157,7 +1185,8 @@ mixin WidgetsBinding
   }
 
   // The observers that are currently handling an active predictive back gesture.
-  final List<WidgetsBindingObserver> _backGestureObservers = <WidgetsBindingObserver>[];
+  final List<WidgetsBindingObserver> _backGestureObservers =
+      <WidgetsBindingObserver>[];
 
   bool _handleStartBackGesture(Map<String?, Object?> arguments) {
     _backGestureObservers.clear();
@@ -1290,7 +1319,9 @@ mixin WidgetsBinding
     return false;
   }
 
-  Future<bool> _handlePushRouteInformation(Map<dynamic, dynamic> routeArguments) async {
+  Future<bool> _handlePushRouteInformation(
+    Map<dynamic, dynamic> routeArguments,
+  ) async {
     final routeInformation = RouteInformation(
       uri: Uri.parse(routeArguments['location'] as String),
       state: routeArguments['state'] as Object?,
@@ -1329,11 +1360,14 @@ mixin WidgetsBinding
   }
 
   Future<dynamic> _handleBackGestureInvocation(MethodCall methodCall) async {
-    final Map<String?, Object?>? arguments = (methodCall.arguments as Map<Object?, Object?>?)
-        ?.cast<String?, Object?>();
+    final Map<String?, Object?>? arguments =
+        (methodCall.arguments as Map<Object?, Object?>?)
+            ?.cast<String?, Object?>();
     return switch (methodCall.method) {
       'startBackGesture' => _handleStartBackGesture(arguments!),
-      'updateBackGestureProgress' => _handleUpdateBackGestureProgress(arguments!),
+      'updateBackGestureProgress' => _handleUpdateBackGestureProgress(
+        arguments!,
+      ),
       'commitBackGesture' => _handleCommitBackGesture(),
       'cancelBackGesture' => _handleCancelBackGesture(),
       _ => throw MissingPluginException(),
@@ -1684,7 +1718,9 @@ mixin WidgetsBinding
   ///  * [RenderObjectToWidgetAdapter.attachToRenderTree], which inflates a
   ///    widget and attaches it to the render tree.
   void attachRootWidget(Widget rootWidget) {
-    attachToBuildOwner(RootWidget(debugShortDescription: '[root]', child: rootWidget));
+    attachToBuildOwner(
+      RootWidget(debugShortDescription: '[root]', child: rootWidget),
+    );
   }
 
   /// Called by [attachRootWidget] to attach the provided [RootWidget] to the
@@ -2102,7 +2138,11 @@ class RootElement extends Element with RootElementMixin {
 
   void _rebuild() {
     try {
-      _child = updateChild(_child, (widget as RootWidget).child, /* slot */ null);
+      _child = updateChild(
+        _child,
+        (widget as RootWidget).child,
+        /* slot */ null,
+      );
     } catch (exception, stack) {
       final details = FlutterErrorDetails(
         exception: exception,
